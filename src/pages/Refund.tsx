@@ -6,8 +6,16 @@ import Typography from "./modules/components/Typography";
 import AppAppBar from "./modules/views/AppAppBar";
 import AppFooter from "./modules/views/AppFooter";
 import withRoot from "./modules/withRoot";
+import { useSeoMeta } from "./modules/useSeoMeta";
 
-function Terms() {
+function Refund() {
+  useSeoMeta({
+    title: "Cancellation & Refund Policy | Vintage Villa",
+    description:
+      "Learn about Vintage Villa's cancellation and refund policy for bookings and reservations.",
+    path: "/refund-policy",
+  });
+
   const [markdown, setMarkdown] = useState("");
 
   useEffect(() => {
@@ -25,7 +33,7 @@ function Terms() {
       <AppAppBar />
       <Container>
         <Box sx={{ mt: 7, mb: 12 }}>
-          <Typography variant="h3" gutterBottom marked="center" align="center">
+          <Typography variant="h3" component="h1" gutterBottom marked="center" align="center">
             Cancellation and Refund Policy
           </Typography>
           <Markdown>{markdown}</Markdown>
@@ -36,4 +44,4 @@ function Terms() {
   );
 }
 
-export default withRoot(Terms);
+export default withRoot(Refund);

@@ -4,15 +4,19 @@ import AppAppBar from "./modules/views/AppAppBar";
 import withRoot from "./modules/withRoot";
 import { Container, Box, Typography } from "@mui/material";
 import { styled } from "@mui/system";
+import { useSeoMeta } from "./modules/useSeoMeta";
 
 // Styled Components for visual enhancement
+// `as typeof Typography` preserves Typography's polymorphic `component`
+// prop in the type system - styled() otherwise drops it, even though it
+// still works fine at runtime (styled components forward unknown props).
 const SectionTitle = styled(Typography)(({ theme }) => ({
   marginBottom: theme.spacing(4),
   fontWeight: "bold",
   textTransform: "uppercase",
   color: theme.palette.primary.main,
   textAlign: "center",
-}));
+})) as typeof Typography;
 
 const ContactDetailsContainer = styled(Box)(({ theme }) => ({
   marginBottom: theme.spacing(6),
@@ -20,12 +24,19 @@ const ContactDetailsContainer = styled(Box)(({ theme }) => ({
 }));
 
 function ContactUs() {
+  useSeoMeta({
+    title: "Contact Us | Vintage Villa – Knuckles Eco Kabana",
+    description:
+      "Get in touch with Vintage Villa for bookings, questions, or directions to our eco kabana in the Knuckles Mountains, Sri Lanka.",
+    path: "/contact",
+  });
+
   return (
     <React.Fragment>
       <AppAppBar />
       <Container maxWidth="lg" sx={{ py: 8 }}>
         {/* Contact Section */}
-        <SectionTitle variant="h4">
+        <SectionTitle variant="h4" component="h1">
           Get in Contact with Our Vintage Villa Team
         </SectionTitle>
 

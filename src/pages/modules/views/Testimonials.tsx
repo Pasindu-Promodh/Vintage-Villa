@@ -17,30 +17,42 @@ const item: SxProps<Theme> = {
   textAlign: "center",
 };
 
+// Shared with Home.tsx, which uses this same data to build Review
+// structured data - keeping one source avoids the schema ever drifting
+// from what's actually displayed on the page. `rating` is only set for
+// Meghan's since hers is the only quote that states a rating in the
+// visible text ("5 out of 5") - adding a star rating to the other two
+// would put something in the schema that isn't actually on the page.
+export const testimonials: {
+  name: string;
+  quote: string;
+  image: string;
+  rating?: number;
+}[] = [
+  {
+    name: "Meghan Fitz-James",
+    quote:
+      "Staying at Vintage Villa in the Knuckles Mountains was a memorable experience. The peaceful atmosphere, with birds singing and mist over the valley, made it a perfect retreat. Sumith, the host, provided personalized service, organizing hikes and local trips. The off-grid, solar-powered guesthouse offered stunning views, crystal-clear river pools, and a delicious Sri Lankan breakfast on the balcony. It was a tranquil haven for relaxation and creativity. Highly recommended – 5 out of 5.",
+    image: "/images/reviews/meghan.webp",
+    rating: 5,
+  },
+  {
+    name: "Virgile Vandewalle",
+    quote:
+      "We had a wonderful time in the knuckles thanks to Sumith. The place is magical, Sumith prepares excellent food and the room has an incredible view. Everything was perfect, thank you Sumith!",
+    image: "/images/reviews/virgile_vandewalle.webp",
+  },
+  {
+    name: "Marta Molins",
+    quote:
+      "The accommodation is in the heart of the Knuckles, the location cannot convey more peace and relaxation. The facilities are tastefully designed and have everything you need. Sumith, the owner of the accommodation is in charge of having everything ready for your arrival, he can also organise routes with the best guides in the region, as was our case, and he will offer you the best typical Sri Lankan food you can taste. No doubt a place to come back and recommend.",
+    image: "/images/reviews/martha.webp",
+  },
+];
+
 function Testimonials() {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
-  
-  const testimonials = [
-    {
-      name: "Meghan Fitz-James",
-      quote:
-        "Staying at Vintage Villa in the Knuckles Mountains was a memorable experience. The peaceful atmosphere, with birds singing and mist over the valley, made it a perfect retreat. Sumith, the host, provided personalized service, organizing hikes and local trips. The off-grid, solar-powered guesthouse offered stunning views, crystal-clear river pools, and a delicious Sri Lankan breakfast on the balcony. It was a tranquil haven for relaxation and creativity. Highly recommended – 5 out of 5.",
-      image: "/images/reviews/meghan.webp",
-    },
-    {
-      name: "Virgile Vandewalle",
-      quote:
-        "We had a wonderful time in the knuckles thanks to Sumith. The place is magical, Sumith prepares excellent food and the room has an incredible view. Everything was perfect, thank you Sumith!",
-      image: "/images/reviews/virgile_vandewalle.webp",
-    },
-    {
-      name: "Marta Molins",
-      quote:
-        "The accommodation is in the heart of the Knuckles, the location cannot convey more peace and relaxation. The facilities are tastefully designed and have everything you need. Sumith, the owner of the accommodation is in charge of having everything ready for your arrival, he can also organise routes with the best guides in the region, as was our case, and he will offer you the best typical Sri Lankan food you can taste. No doubt a place to come back and recommend.",
-      image: "/images/reviews/martha.webp",
-    },
-  ];
 
   const googleReviewsUrl = "https://www.google.com/maps/place/The+Vintage+Villa+Knuckles/@7.3493892,80.8202894,1087m/data=!3m1!1e3!4m24!1m12!3m11!1s0x3ae4a1c18fbb805f:0x6e2b430eceb4c37f!2sThe+Vintage+Villa+Knuckles!5m2!4m1!1i2!8m2!3d7.3493892!4d80.8202894!9m1!1b1!16s%2Fg%2F11vc2_6ksq!3m10!1s0x3ae4a1c18fbb805f:0x6e2b430eceb4c37f!5m2!4m1!1i2!8m2!3d7.3493892!4d80.8202894!9m1!1b1!16s%2Fg%2F11vc2_6ksq?entry=ttu&g_ep=EgoyMDI2MDkwOC4wIKXMDSoASAFQAw%3D%3D";
   const tripAdvisorUrl = "https://www.tripadvisor.com/Hotel_Review-g17782726-d27123668-Reviews-The_Vintage_Villa_Knuckles-Thangappuwa_Kandy_District_Central_Province.html";
@@ -72,7 +84,7 @@ function Testimonials() {
         <Box
           component="img"
           src="/productCurvyLines.png"
-          alt="curvy lines"
+          alt=""
           sx={{
             pointerEvents: "none",
             position: "absolute",

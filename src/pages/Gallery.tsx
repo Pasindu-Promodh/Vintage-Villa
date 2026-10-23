@@ -18,6 +18,7 @@ import { collection, getDocs } from "firebase/firestore";
 import { db } from "./firebaseConfig";
 import { useEffect, useState } from "react";
 import { CircularProgress } from "@mui/material";
+import { useSeoMeta } from "./modules/useSeoMeta";
 
 interface Tag {
   id: string;
@@ -70,6 +71,13 @@ const ImageLoadingContainer = styled(Box)(({ theme }) => ({
 }));
 
 function Gallery() {
+  useSeoMeta({
+    title: "Photo Gallery | Vintage Villa – Knuckles Mountains Retreat",
+    description:
+      "Browse photos of Vintage Villa's eco kabana, the surrounding Knuckles Mountains scenery, local cuisine, and guest experiences.",
+    path: "/gallery",
+  });
+
   const location = useLocation();
   const query = new URLSearchParams(location.search);
   const tagFromUrl = query.get("tag");
@@ -122,6 +130,18 @@ function Gallery() {
 
   const handleTagClick = (tagId: string) => {
     setSelectedTag(tagId);
+  };
+
+  // Descriptive alt text instead of the raw filename (e.g. "IMG_0325-1920w.avif"),
+  // built from the photo's tags when available.
+  const getPhotoAlt = (photo: Photo) => {
+    const tagNames = photo.tags
+      .map((tagId) => tags.find((t) => t.id === tagId)?.name)
+      .filter((name): name is string => Boolean(name));
+
+    return tagNames.length > 0
+      ? `Vintage Villa — ${tagNames.join(", ")}`
+      : "Photo of Vintage Villa, a luxury eco kabana in the Knuckles Mountains";
   };
 
   // Fetch all tags from Firestore
@@ -191,7 +211,7 @@ function Gallery() {
       <AppAppBar />
       <Container maxWidth="lg" sx={{ py: 8 }}>
         <Box sx={{ textAlign: "center", mb: 8 }}>
-          <Typography variant="h3" gutterBottom>
+          <Typography variant="h3" component="h1" gutterBottom>
             Explore Our Gallery
           </Typography>
           <Typography variant="body1" paragraph>
@@ -246,7 +266,7 @@ function Gallery() {
               }}
             >
               {filteredImages.map((photo, index) => {
-                const altText = photo.filename;
+                const altText = getPhotoAlt(photo);
                 return (
                   <Grid item key={photo.id || index}>
                     <ImageContainer onClick={() => handleClickOpen(photo)}>
@@ -385,7 +405,7 @@ function Gallery() {
             <Box
               component="img"
               src={selectedImage.imageUrl}
-              alt={selectedImage.filename}
+              alt={getPhotoAlt(selectedImage)}
               sx={{
                 maxWidth: "100%",
                 maxHeight: "90vh",

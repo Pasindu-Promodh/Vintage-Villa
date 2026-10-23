@@ -11,12 +11,15 @@ import { Link as RouterLink } from "react-router-dom";
 const images = [
   {
     src: "/images/home/IMG-20241013-WA0012.avif",
+    alt: "Traditional Sri Lankan rice and curry served at Vintage Villa",
   },
   {
     src: "/images/home/food-6884523.avif",
+    alt: "Freshly prepared Sri Lankan dish at Vintage Villa",
   },
   {
     src: "/images/home/IMG_0316.avif",
+    alt: "Organic, locally-sourced cuisine at Vintage Villa",
   },
 ];
 
@@ -67,7 +70,7 @@ function Luxury() {
         <Box
           component="img"
           src="/productCurvyLines.png"
-          alt="curvy lines"
+          alt=""
           sx={{
             pointerEvents: "none",
             position: "absolute",
@@ -88,7 +91,7 @@ function Luxury() {
                   <Box
                     component="img"
                     src={image.src}
-                    alt={image.src}
+                    alt={image.alt}
                     loading="lazy"
                     sx={{
                       height: "100%",

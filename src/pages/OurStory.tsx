@@ -7,6 +7,7 @@ import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
 import Typography from "./modules/components/Typography";
 import { styled } from "@mui/system";
+import { useSeoMeta } from "./modules/useSeoMeta";
 
 const images = [
   "/images/ourstory/WhatsApp Image 2024-11-15 at 11.42.45_e26825f1.avif",
@@ -30,10 +31,27 @@ const SectionTitle = styled(Typography)(({ theme }) => ({
 }));
 
 function OurStory() {
+  useSeoMeta({
+    title: "Our Story | Vintage Villa – Knuckles Eco Kabana",
+    description:
+      "Discover the story behind Vintage Villa, a family-run eco-friendly retreat nestled in the Knuckles Mountains of Sri Lanka.",
+    path: "/our-story",
+  });
+
   return (
     <React.Fragment>
       <AppAppBar />
       <Container maxWidth="lg" sx={{ py: 8 }}>
+        <Typography
+          variant="h3"
+          component="h1"
+          gutterBottom
+          align="center"
+          sx={{ mb: 6 }}
+        >
+          Our Story — Vintage Villa, Knuckles Mountains
+        </Typography>
+
         {/* Origins Section */}
         <Grid container spacing={6} alignItems="center">
           <Grid item xs={12} md={6}>

@@ -6,8 +6,16 @@ import Typography from "./modules/components/Typography";
 import AppAppBar from "./modules/views/AppAppBar";
 import AppFooter from "./modules/views/AppFooter";
 import withRoot from "./modules/withRoot";
+import { useSeoMeta } from "./modules/useSeoMeta";
 
 function Privacy() {
+  useSeoMeta({
+    title: "Privacy Policy | Vintage Villa",
+    description:
+      "Read Vintage Villa's privacy policy covering how we collect, use, and protect your personal information.",
+    path: "/privacy-policy",
+  });
+
   const [markdown, setMarkdown] = useState("");
 
   useEffect(() => {
@@ -25,7 +33,7 @@ function Privacy() {
       <AppAppBar />
       <Container>
         <Box sx={{ mt: 7, mb: 12 }}>
-          <Typography variant="h3" gutterBottom marked="center" align="center">
+          <Typography variant="h3" component="h1" gutterBottom marked="center" align="center">
             Privacy Policy
           </Typography>
           <Markdown>{markdown}</Markdown>

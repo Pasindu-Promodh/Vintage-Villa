@@ -7,6 +7,7 @@ import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
 import Typography from "./modules/components/Typography";
 import { styled } from "@mui/system";
+import { useSeoMeta } from "./modules/useSeoMeta";
 
 // Styled Components for visual enhancement
 const ImageContainer = styled(Box)(({ theme }) => ({
@@ -58,7 +59,10 @@ const sriLankanCuisineContent = [
       "/images/srilankancuisine/spices-1191945.avif",
       "/images/srilankancuisine/spices-370114.avif",
     ],
-    alt: ["Spices 1", "Spices 2"],
+    alt: [
+      "Assorted whole spices used in Sri Lankan cooking",
+      "Ground spices used in Sri Lankan cooking",
+    ],
     imageOrder: 2,
   },
   {
@@ -80,13 +84,20 @@ const sriLankanCuisineContent = [
 ];
 
 function SrilankanCuisine() {
+  useSeoMeta({
+    title: "Sri Lankan Cuisine | Vintage Villa – Organic Local Food",
+    description:
+      "Savor authentic, organic Sri Lankan cuisine prepared fresh during your stay at Vintage Villa in the Knuckles Mountains.",
+    path: "/srilankan-cuisine",
+  });
+
   return (
     <React.Fragment>
       <AppAppBar />
       <Container maxWidth="lg" sx={{ py: 8 }}>
         {/* Introduction */}
         <Box sx={{ textAlign: "center", mb: 8 }}>
-          <Typography variant="h3" gutterBottom>
+          <Typography variant="h3" component="h1" gutterBottom>
             Savor the Flavors of Sri Lanka
           </Typography>
           <Typography variant="body1" paragraph>

@@ -50,7 +50,7 @@ export default function IntroductionLayout(
       >
         <img
           src="/IntroductionWonder.png"
-          alt="wonder"
+          alt=""
           width="147"
           height="80"
           loading="lazy"
@@ -74,7 +74,7 @@ export default function IntroductionLayout(
           src="/IntroductionArrowDown.png"
           height="16"
           width="12"
-          alt="arrow down"
+          alt=""
           sx={{ position: "absolute", bottom: 32 }}
         />
       </Container>

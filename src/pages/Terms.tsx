@@ -6,8 +6,16 @@ import Typography from "./modules/components/Typography";
 import AppAppBar from "./modules/views/AppAppBar";
 import AppFooter from "./modules/views/AppFooter";
 import withRoot from "./modules/withRoot";
+import { useSeoMeta } from "./modules/useSeoMeta";
 
 function Terms() {
+  useSeoMeta({
+    title: "Terms of Use | Vintage Villa",
+    description:
+      "Review the terms and conditions for using the Vintage Villa website and booking services.",
+    path: "/terms-of-use",
+  });
+
   const [markdown, setMarkdown] = useState("");
 
   useEffect(() => {
@@ -25,7 +33,7 @@ function Terms() {
       <AppAppBar />
       <Container>
         <Box sx={{ mt: 7, mb: 12 }}>
-          <Typography variant="h3" gutterBottom marked="center" align="center">
+          <Typography variant="h3" component="h1" gutterBottom marked="center" align="center">
             Terms of Use
           </Typography>
           <Markdown>{markdown}</Markdown>

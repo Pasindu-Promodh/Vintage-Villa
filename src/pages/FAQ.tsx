@@ -4,15 +4,20 @@ import AppAppBar from "./modules/views/AppAppBar";
 import withRoot from "./modules/withRoot";
 import { Container, Box, Typography } from "@mui/material";
 import { styled } from "@mui/system";
+import { useSeoMeta } from "./modules/useSeoMeta";
+import { useStructuredData } from "./modules/useStructuredData";
 
 // Styled Components for visual enhancement
+// `as typeof Typography` preserves Typography's polymorphic `component`
+// prop in the type system - styled() otherwise drops it, even though it
+// still works fine at runtime (styled components forward unknown props).
 const SectionTitle = styled(Typography)(({ theme }) => ({
   marginBottom: theme.spacing(4),
   fontWeight: "bold",
   textTransform: "uppercase",
   color: theme.palette.primary.main,
   textAlign: "center",
-}));
+})) as typeof Typography;
 
 const FAQContainer = styled(Box)(({ theme }) => ({
   marginBottom: theme.spacing(6),
@@ -110,11 +115,34 @@ const faqs = [
 ];
 
 function FAQ() {
+  useSeoMeta({
+    title: "Frequently Asked Questions | Vintage Villa",
+    description:
+      "Answers to common questions about booking, amenities, location, and your stay at Vintage Villa in the Knuckles Mountains.",
+    path: "/faq",
+  });
+
+  // Mirrors the faqs array exactly, so this can never drift from what's
+  // actually visible on the page - required for Google's FAQPage rich
+  // result eligibility (markup must match on-page content).
+  useStructuredData("faq-page", {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
+  });
+
   return (
     <React.Fragment>
       <AppAppBar />
       <Container maxWidth="lg" sx={{ py: 8 }}>
-        <SectionTitle variant="h4">Frequently Asked Questions</SectionTitle>
+        <SectionTitle variant="h4" component="h1">Frequently Asked Questions</SectionTitle>
 
         <FAQContainer>
           {faqs.map((faq, index) => (

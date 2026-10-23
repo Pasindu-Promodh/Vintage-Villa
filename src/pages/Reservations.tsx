@@ -18,6 +18,8 @@ import BookingModal from "./BookingModal";
 import { db } from "./firebaseConfig"; // Import Firebase db
 import { collection, getDocs, doc, getDoc } from "firebase/firestore"; // Import Firestore methods
 import { Room, PricingSettings } from "./modules/components/Types";
+import { useSeoMeta } from "./modules/useSeoMeta";
+import { useStructuredData } from "./modules/useStructuredData";
 
 const RoomCard = styled(Card)(({ theme }) => ({
   display: "flex",
@@ -96,6 +98,13 @@ const DefaultRoomImage = styled(Box)(() => ({
 }));
 
 function Reservations() {
+  useSeoMeta({
+    title: "Book Your Stay | Vintage Villa – Knuckles Eco Kabana",
+    description:
+      "Reserve your stay at Vintage Villa, a luxury eco kabana in the Knuckles Mountains. Check room options and book direct for the best rates.",
+    path: "/reservations",
+  });
+
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -154,6 +163,36 @@ function Reservations() {
     fetchPricingSettings();
   }, []);
 
+  // Room data is fetched async from Firestore, so this can only be built
+  // once rooms have actually loaded - pass null until then rather than
+  // publish an empty/placeholder ItemList.
+  useStructuredData(
+    "reservations-rooms",
+    rooms.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          itemListElement: rooms.map((room, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            item: {
+              "@type": "Product",
+              name: room.title,
+              description: room.description,
+              image: room.image || undefined,
+              offers: {
+                "@type": "Offer",
+                priceCurrency: "USD",
+                price: room.price,
+                availability: "https://schema.org/InStock",
+                url: "https://vintagevilla.lk/reservations",
+              },
+            },
+          })),
+        }
+      : null
+  );
+
   const handleOpen = (room: Room) => {
     setSelectedRoom(room);
     setModalOpen(true);
@@ -171,7 +210,7 @@ function Reservations() {
       <Container maxWidth="lg" sx={{ py: 8 }}>
         {/* Introduction */}
         <Box sx={{ textAlign: "center", mb: 8 }}>
-          <Typography variant="h3" gutterBottom>
+          <Typography variant="h3" component="h1" gutterBottom>
             Reserve Your Stay with Us
           </Typography>
           <Typography variant="body1" paragraph>

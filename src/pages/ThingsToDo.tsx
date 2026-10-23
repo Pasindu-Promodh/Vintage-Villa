@@ -13,6 +13,7 @@ import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Markdown from "./modules/components/Markdown";
+import { useSeoMeta } from "./modules/useSeoMeta";
 
 // Styled Components for visual enhancement
 const ImageContainer = styled(Box)(({ theme }) => ({
@@ -110,6 +111,13 @@ const thingsToDoContent = [
 ];
 
 function ThingsToDo() {
+  useSeoMeta({
+    title: "Things to Do | Vintage Villa – Knuckles Mountains Adventures",
+    description:
+      "Explore hiking trails, waterfalls, and nearby village experiences around Vintage Villa in the Knuckles Mountains, Sri Lanka.",
+    path: "/things-todo",
+  });
+
   const [open, setOpen] = React.useState(false);
   const [selectedPackage, setSelectedPackage] = React.useState("");
 
@@ -145,7 +153,7 @@ function ThingsToDo() {
       <Container maxWidth="lg" sx={{ py: 8 }}>
         {/* Introduction */}
         <Box sx={{ textAlign: "center", mb: 8 }}>
-          <Typography variant="h3" gutterBottom>
+          <Typography variant="h3" component="h1" gutterBottom>
             Discover the Charms of the Knuckles Mountain Range
           </Typography>
           <Typography variant="body1" paragraph>
@@ -163,7 +171,7 @@ function ThingsToDo() {
 
         {/* Render the sections dynamically from the array */}
         {thingsToDoContent.map((section, index) => {
-          const altText = section.image.split("/").pop();
+          const altText = `${section.title} near Vintage Villa, Knuckles Mountains`;
           return (
             <Grid
               container

@@ -67,16 +67,6 @@ interface ExtraTypographyProps {
   marked?: "center" | "left" | "none";
 }
 
-const variantMapping = {
-  h1: "h1",
-  h2: "h1",
-  h3: "h1",
-  h4: "h1",
-  h5: "h3",
-  h6: "h2",
-  subtitle1: "h3",
-};
-
 function Typography<C extends React.ElementType>(
   props: TypographyProps<C, { component?: C }> &
     WithStyles<typeof styles> &
@@ -89,8 +79,15 @@ function Typography<C extends React.ElementType>(
     markedClassName = classes[markStyleMapping[marked][variant]];
   }
 
+  // No custom variantMapping here anymore - previously this forced every
+  // h2/h3/h4 variant to render as a literal <h1> tag (and h5/h6/subtitle1
+  // onto the wrong tags too), which meant pages using this wrapper ended up
+  // with several <h1>s instead of a clean one-h1-per-page outline. Letting
+  // MUI use its own default variant->tag mapping (h1->h1, h2->h2, etc.)
+  // fixes that; pass an explicit `component` prop on the one heading per
+  // page that should actually be the <h1>.
   return (
-    <MuiTypography variantMapping={variantMapping} variant={variant} {...other}>
+    <MuiTypography variant={variant} {...other}>
       {children}
       {markedClassName ? <span className={markedClassName} /> : null}
     </MuiTypography>

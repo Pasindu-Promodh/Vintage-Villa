@@ -122,7 +122,7 @@ function AppAppBar() {
             <Box
               component="img"
               src={"/logo.png"}
-              alt="logo"
+              alt="Vintage Villa logo"
               sx={{
                 height: 90,
                 width:90

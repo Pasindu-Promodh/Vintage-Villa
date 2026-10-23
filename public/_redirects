@@ -1,1 +1,19 @@
-/* /index.html 200
+# This is a client-side-routed single-page app, so every real route needs
+# to serve index.html. Listing the known routes explicitly with a 200
+# status, then falling back to index.html with a real 404 status for
+# anything else, lets Netlify still render the app's own 404 page/UI for
+# unknown paths while reporting an honest HTTP 404 to crawlers - a bare
+# "/* /index.html 200" catch-all would return 200 for every made-up or
+# broken URL too ("soft 404s"), which search engines flag as a quality issue.
+/                   /index.html   200
+/reservations       /index.html   200
+/gallery            /index.html   200
+/our-story          /index.html   200
+/things-todo        /index.html   200
+/srilankan-cuisine  /index.html   200
+/contact            /index.html   200
+/faq                /index.html   200
+/privacy-policy     /index.html   200
+/terms-of-use       /index.html   200
+/refund-policy      /index.html   200
+/*                  /index.html   404
