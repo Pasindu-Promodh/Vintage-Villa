@@ -15,8 +15,7 @@ import {
 } from "@mui/material";
 import { styled } from "@mui/material/styles";
 import BookingModal from "./BookingModal";
-import { db } from "./firebaseConfig"; // Import Firebase db
-import { collection, getDocs, doc, getDoc } from "firebase/firestore"; // Import Firestore methods
+import { supabase } from "./supabaseClient";
 import { Room, PricingSettings } from "./modules/components/Types";
 import { useSeoMeta } from "./modules/useSeoMeta";
 import { useStructuredData } from "./modules/useStructuredData";
@@ -113,23 +112,18 @@ function Reservations() {
   const [error, setError] = useState("");
   const [pricingError, setPricingError] = useState("");
 
-  // Fetch rooms from Firestore
+  // Fetch rooms
   useEffect(() => {
     const fetchRooms = async () => {
       try {
-        const querySnapshot = await getDocs(collection(db, "rooms"));
-        const roomsList = querySnapshot.docs
-          .map((doc) => {
-            return {
-              id: doc.id,
-              ...doc.data(),
-            } as Room;
-          })
-          .filter((room) => room.isActive); // Only show active rooms
-
-        // Sort by display order
-        roomsList.sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0));
-        setRooms(roomsList);
+        // Only active rooms, in display order
+        const { data, error } = await supabase
+          .from("rooms")
+          .select("*")
+          .eq("isActive", true)
+          .order("displayOrder", { ascending: true });
+        if (error) throw error;
+        setRooms((data ?? []) as Room[]);
       } catch (err) {
         console.error("Error fetching rooms:", err);
         setError("Failed to load rooms. Please try again later.");
@@ -140,10 +134,15 @@ function Reservations() {
 
     const fetchPricingSettings = async () => {
       try {
-        const pricingDoc = await getDoc(doc(db, "settings", "pricing"));
+        const { data: pricingRow, error } = await supabase
+          .from("settings")
+          .select("data")
+          .eq("id", "pricing")
+          .maybeSingle();
+        if (error) throw error;
 
-        if (pricingDoc.exists()) {
-          setPricingSettings(pricingDoc.data() as PricingSettings);
+        if (pricingRow) {
+          setPricingSettings(pricingRow.data as PricingSettings);
         } else {
           setPricingError(
             "Online booking is temporarily unavailable. Please contact us to reserve."

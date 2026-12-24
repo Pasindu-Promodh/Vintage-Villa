@@ -14,15 +14,8 @@ import {
   useTheme,
   useMediaQuery,
 } from "@mui/material";
-import {
-  collection,
-  addDoc,
-  serverTimestamp,
-  getDocs,
-  query,
-  where,
-} from "firebase/firestore";
-import { db } from "./firebaseConfig";
+import { FunctionsHttpError } from "@supabase/supabase-js";
+import { supabase } from "./supabaseClient";
 import { enqueueSnackbar } from "notistack";
 import {
   BookingModalProps,
@@ -35,9 +28,6 @@ import { DateRange, RangeKeyDict } from "react-date-range";
 import "react-date-range/dist/styles.css";
 import "react-date-range/dist/theme/default.css";
 import "../App.css";
-
-// import { httpsCallable } from "firebase/functions";
-// import { functions } from "./firebaseConfig"; // Import functions from your Firebase config
 
 const BookingModal: React.FC<BookingModalProps> = ({
   open,
@@ -92,13 +82,11 @@ const BookingModal: React.FC<BookingModalProps> = ({
   useEffect(() => {
     const fetchUnavailableDates = async () => {
       try {
-        const unavailableDatesCollection = collection(db, "unavailable_dates");
-        const snapshot = await getDocs(unavailableDatesCollection);
+        const { data: unavailableRows, error: unavailableError } =
+          await supabase.from("unavailable_dates").select("*");
+        if (unavailableError) throw unavailableError;
 
-        const datesList: UnavailableDates[] = snapshot.docs.map((doc) => ({
-          // id: doc.id,
-          ...doc.data(),
-        })) as UnavailableDates[];
+        const datesList = (unavailableRows ?? []) as UnavailableDates[];
 
         // Only keep dates that block this specific room, or that block
         // every room ("all" / older records with no roomId set at all).
@@ -106,17 +94,17 @@ const BookingModal: React.FC<BookingModalProps> = ({
           (d) => !d.roomId || d.roomId === "all" || d.roomId === selectedRoom.id
         );
 
-        // Fetch confirmed-booking date ranges for this room from the
-        // public, PII-free "booked_ranges" mirror (kept in sync by the
-        // syncBookedRange Cloud Function).
-        const bookedRangesQuery = query(
-          collection(db, "booked_ranges"),
-          where("roomId", "==", selectedRoom.id),
-        );
-        const bookedRangesSnapshot = await getDocs(bookedRangesQuery);
+        // Confirmed-booking date ranges for this room, from the public,
+        // PII-free "booked_ranges" view (always in sync with bookings).
+        const { data: bookedRows, error: bookedError } = await supabase
+          .from("booked_ranges")
+          .select("startDate, endDate")
+          .eq("roomId", selectedRoom.id);
+        if (bookedError) throw bookedError;
 
-        const bookedRangesList = bookedRangesSnapshot.docs
-          .map((doc) => doc.data() as { startDate?: string; endDate?: string })
+        const bookedRangesList = (
+          (bookedRows ?? []) as { startDate?: string; endDate?: string }[]
+        )
           .filter(
             (r): r is { startDate: string; endDate: string } =>
               Boolean(r.startDate) && Boolean(r.endDate),
@@ -366,37 +354,24 @@ const BookingModal: React.FC<BookingModalProps> = ({
         mealOptions,
         discount: calculateDiscount(),
         totalPrice: calculatePrice(),
-        createdAt: serverTimestamp(),
-        status: "pending",
       };
 
-      await addDoc(collection(db, "bookings"), bookingData);
-
-      // Call Cloud Function to send emails
-      // const sendBookingEmails = httpsCallable(functions, "sendBookingEmails");
-      // await sendBookingEmails({
-      //   booking: {
-      //     id: bookingRef.id,
-      //     customerName: name,
-      //     customerEmail: email,
-      //     customerPhone: phone || "Not provided",
-      //     roomTitle: selectedRoom.title,
-      //     checkInDate: checkInDate.toISOString(),
-      //     checkOutDate: checkOutDate.toISOString(),
-      //     headCount,
-      //     mealOptions: {
-      //       breakfast: mealOptions.breakfast,
-      //       lunch: mealOptions.lunch,
-      //       dinner: mealOptions.dinner,
-      //     },
-      //     discount: calculateDiscount(),
-      //     totalPrice: calculatePrice(),
-      //   }
-      // });
-
-      // WhatsApp notification is now sent automatically in the background
-      // by the onNewBooking Cloud Function as soon as this document is
-      // created in Firestore — no action needed from the customer.
+      // The create-booking Edge Function validates and saves the booking,
+      // then notifies the villa on WhatsApp and emails the guest/villa in
+      // the background.
+      const { error } = await supabase.functions.invoke("create-booking", {
+        body: bookingData,
+      });
+      if (error) {
+        // Show the function's own message (e.g. "Check-out must be after
+        // check-in.") when it sent one.
+        let message = "Error saving booking. Please try again.";
+        if (error instanceof FunctionsHttpError) {
+          const body = await error.context.json().catch(() => null);
+          if (body?.error) message = body.error;
+        }
+        throw new Error(message);
+      }
 
       enqueueSnackbar("Booking confirmed! We'll be in touch shortly.", {
         variant: "success",
@@ -409,9 +384,12 @@ const BookingModal: React.FC<BookingModalProps> = ({
       }, 2000);
     } catch (error) {
       console.error("Error saving booking:", error);
-      enqueueSnackbar("Error saving booking. Please try again.", {
-        variant: "error",
-      });
+      enqueueSnackbar(
+        error instanceof Error
+          ? error.message
+          : "Error saving booking. Please try again.",
+        { variant: "error" }
+      );
     } finally {
       setLoading(false);
     }

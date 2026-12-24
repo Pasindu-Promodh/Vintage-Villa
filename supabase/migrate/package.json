@@ -1,0 +1,14 @@
+{
+  "name": "vintage-villa-firebase-to-supabase",
+  "private": true,
+  "type": "module",
+  "description": "One-time (re-runnable) copy of Firestore data, admins and Storage files into Supabase.",
+  "scripts": {
+    "dry-run": "node migrate.mjs --dry-run",
+    "migrate": "node migrate.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "firebase-admin": "^12.7.0"
+  }
+}

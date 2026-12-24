@@ -14,8 +14,7 @@ import {
 import { styled } from "@mui/system";
 import CloseIcon from "@mui/icons-material/Close";
 import { useLocation } from "react-router-dom";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "./firebaseConfig";
+import { supabase } from "./supabaseClient";
 import { useEffect, useState } from "react";
 import { CircularProgress } from "@mui/material";
 import { useSeoMeta } from "./modules/useSeoMeta";
@@ -144,19 +143,17 @@ function Gallery() {
       : "Photo of Vintage Villa, a luxury eco kabana in the Knuckles Mountains";
   };
 
-  // Fetch all tags from Firestore
+  // Fetch all tags
   const fetchTags = async () => {
     try {
-      const querySnapshot = await getDocs(collection(db, "tags"));
-      const tagList = querySnapshot.docs.map((doc) => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          name: data.name || "",
-          count: data.count || 0,
-          createdAt: data.createdAt || Date.now(),
-        };
-      }) as Tag[];
+      const { data, error } = await supabase.from("tags").select("*");
+      if (error) throw error;
+      const tagList: Tag[] = (data ?? []).map((tag) => ({
+        id: tag.id,
+        name: tag.name || "",
+        count: tag.count || 0,
+        createdAt: tag.createdAt || Date.now(),
+      }));
 
       // If tags were successfully fetched, use them
       if (tagList.length > 0) {
@@ -167,27 +164,18 @@ function Gallery() {
     }
   };
 
-  // Fetch Photos from Firestore
+  // Fetch photos, in display order
   const fetchPhotos = async () => {
     try {
-      const querySnapshot = await getDocs(collection(db, "photos"));
-      const photoList = querySnapshot.docs.map((doc) => {
-        const data = doc.data();
-        return {
-          id: doc.id,
-          ...data,
-          // Ensure tags is always an array (for backwards compatibility)
-          tags: Array.isArray(data.tags) ? data.tags : [],
-          // Ensure displayOrder exists
-          displayOrder: data.displayOrder || 0,
-        };
-      }) as Photo[];
-
-      // Sort photos by displayOrder
-      const sortedPhotos = [...photoList];
-      sortedPhotos.sort(
-        (a, b) => (a.displayOrder || 0) - (b.displayOrder || 0)
-      );
+      const { data, error } = await supabase
+        .from("photos")
+        .select("*")
+        .order("displayOrder", { ascending: true });
+      if (error) throw error;
+      const sortedPhotos = (data ?? []).map((photo) => ({
+        ...photo,
+        tags: Array.isArray(photo.tags) ? photo.tags : [],
+      })) as Photo[];
 
       if (sortedPhotos.length > 0) {
         setPhotos(sortedPhotos);
