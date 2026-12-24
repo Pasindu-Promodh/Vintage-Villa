@@ -8,4 +8,10 @@
   # VITE_FIREBASE_STORAGE_BUCKET env var values, which trips Netlify's
   # secrets scanner. Excluding the path avoids that false positive without
   # disabling scanning elsewhere.
-  SECRETS_SCAN_OMIT_PATHS = "functions/**"
+  #
+  # supabase/ is the same kind of thing: Supabase database migrations, Edge
+  # Functions and the one-off Firebase -> Supabase copy script, deployed
+  # with the Supabase CLI, never built or published by Netlify. The copy
+  # script names the old Firebase project/bucket, which trips the scanner
+  # the same way.
+  SECRETS_SCAN_OMIT_PATHS = "functions/**,supabase/**"
