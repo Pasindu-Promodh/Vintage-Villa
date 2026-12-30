@@ -14,6 +14,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Markdown from "./modules/components/Markdown";
 import { useSeoMeta } from "./modules/useSeoMeta";
+import { supabase } from "./supabaseClient";
 
 // Styled Components for visual enhancement
 const ImageContainer = styled(Box)(({ theme }) => ({
@@ -121,12 +122,30 @@ function ThingsToDo() {
   const [open, setOpen] = React.useState(false);
   const [selectedPackage, setSelectedPackage] = React.useState("");
 
-  // Fetch markdown content from the file
+  // Package details are edited in the admin dashboard and stored in the
+  // settings row "package_details" as { [slug]: markdown }. The slug is the
+  // file name without ".md"; the static file is the fallback.
   const fetchPackageDetails = async (filePath: string) => {
+    const slug = filePath.split("/").pop()!.replace(/\.md$/, "");
+    try {
+      const { data, error } = await supabase
+        .from("settings")
+        .select("data")
+        .eq("id", "package_details")
+        .maybeSingle();
+      if (error) throw error;
+      const text = (data?.data as Record<string, string> | undefined)?.[slug];
+      if (text && text.trim()) {
+        setSelectedPackage(text);
+        setOpen(true);
+        return;
+      }
+    } catch (error) {
+      console.error("Error loading package details:", error);
+    }
     try {
       const response = await fetch(filePath);
-      const text = await response.text();
-      setSelectedPackage(text);
+      setSelectedPackage(await response.text());
       setOpen(true);
     } catch (error) {
       console.error("Error fetching package details:", error);
